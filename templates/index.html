@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health-Clinic Queue Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Clinic Dashboard</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Live Waiting List</h3>
+                <p>{{ patients|length }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Processed</h3>
+                <p>{{ total_processed }}</p>
+            </div>
+        </div>
+
+        <div class="queue-section">
+            <h2>Current Queue</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient ID</th>
+                        <th>Name</th>
+                        <th>Arrival Time</th>
+                        <th>Wait Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="badge">{{ patient.patient_id }}</span></td>
+                        <td>{{ patient.name }}</td>
+                        <td>{{ patient.arrival_time.strftime('%H:%M:%S') }}</td>
+                        <td>{{ patient.get_waiting_duration() }} min</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted);">No patients in queue</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="nav">
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Register New Patient</a>
+            {% if patients %}
+            <form action="{{ url_for('process') }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-secondary">Process Next Patient</button>
+            </form>
+            {% endif %}
+            <form action="{{ url_for('reset') }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-secondary" style="border-color: rgba(239, 68, 68, 0.3); color: #ef4444;" onclick="return confirm('Are you sure you want to reset all data?')">Reset All</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
